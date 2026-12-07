@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Study, Your Way</title>
+<meta name="claude:search" content="Solar Study, Your Way is a small game and study tool about solar panels in Riyadh and Qassim, Saudi Arabia. You pick a site on a map, choose a panel type and how many panels to install, and see yearly energy, homes powered, CO2 saved and payback. It has missions, stars and a dust-storm button. Also known as a solar farm simulator.">
+<meta name="description" content="Free solar energy study tool for Riyadh and Qassim: choose a site, panel type, power, tilt and number of panels, and see yearly energy, sun path, costs and savings. دراسة طاقة شمسية مجانية للرياض والقصيم.">
+<meta property="og:title" content="Solar Study, Your Way · دراسة طاقة شمسية بمزاجك"><meta property="og:description" content="Free solar study for Riyadh and Qassim: energy, sun path, cost and savings.">
+<meta property="og:type" content="website"><meta name="theme-color" content="#b5542f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23b5542f'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ffc533'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6ecd9;--card:#fffaf0;--ink:#4a2e1b;--mut:#8a6a4f;--sun:#c8791a;--ok:#2f7d52;--clay:#b5542f;--line:#e2cfa9}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+/* Najdi mud-brick merlon (triangle) band */
+.band{height:16px;background:linear-gradient(135deg,var(--clay) 25%,transparent 25%) -8px 0,linear-gradient(225deg,var(--clay) 25%,transparent 25%) -8px 0;background-size:16px 16px;background-color:var(--bg)}
+.band.b{background:linear-gradient(45deg,var(--clay) 25%,transparent 25%),linear-gradient(315deg,var(--clay) 25%,transparent 25%);background-size:16px 16px;background-color:var(--bg)}
+header{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:21px;color:var(--clay)}.score{font-size:17px;color:var(--sun);font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;padding:0 14px 20px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:14px;min-width:0;box-shadow:4px 4px 0 var(--line)}
+h2{margin:0 0 8px;font-size:13px;color:var(--clay);text-transform:uppercase;letter-spacing:.08em;border-bottom:2px dotted var(--line);padding-bottom:4px}
+svg{width:100%;height:auto;display:block;background:#f1e2c3;border-radius:4px}
+.city{cursor:pointer}.city circle{fill:#b98a5e;stroke:#fff;stroke-width:1.5}.city.on circle{fill:var(--clay);r:9}
+.city text{fill:var(--ink);font-size:12px}
+label{display:block;margin:10px 0 4px;color:var(--mut)}input[type=range]{width:100%;accent-color:var(--clay)}
+select{width:100%;padding:8px;border-radius:4px;background:#fff;color:var(--ink);border:2px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:#f6ecd9;border-radius:4px;padding:10px;border-left:4px solid var(--clay)}.stat b{display:block;font-size:20px;color:var(--sun)}.stat span{color:var(--mut);font-size:12px}
+button{background:var(--clay);color:#fff;border:0;border-radius:4px;padding:9px 12px;font-weight:700;cursor:pointer}
+button.alt{background:var(--sun)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:90px}.bars i{flex:1;background:var(--sun);border-radius:2px 2px 0 0;min-height:2px}
+.bars.d i{background:#e0b25a}.ms{list-style:none;padding:0;margin:0}.ms li{padding:6px 0;color:var(--mut)}.ms li.done{color:var(--ok)}
+.tip{color:var(--mut);font-size:13px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--clay)}
+ul.an{margin:6px 0;padding-left:18px;font-size:13px;line-height:1.5}.best{color:var(--ok);font-weight:700}
+input[type=range],svg,.bars{direction:ltr}[dir=rtl] body{font-family:"Segoe UI",Tahoma,sans-serif}#bar{position:fixed;left:0;right:0;bottom:0;background:var(--clay);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;font-size:16px;z-index:9}body{padding-bottom:52px}#bar b{color:#ffe7a8}.hero{text-align:center;padding:26px 16px 10px}.hero h2{all:unset;display:block;font-size:30px;color:var(--clay);font-weight:800}.hero p{max-width:720px;margin:8px auto;color:var(--mut);font-size:16px;line-height:1.6}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.pills span{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:4px 12px;font-size:13px;color:var(--ink)}
+footer{max-width:900px;margin:10px auto 0;padding:16px;color:var(--mut);font-size:13px;line-height:1.7;text-align:center}footer b{color:var(--clay)}</style></head><body>
+<div class="band"></div><header><h1>☀️ Solar Study, Your Way</h1><button id="lang" class="alt">العربية</button><div class="score">⭐ <span id="stars">0</span> / <span id="total"></span> &nbsp; Score <span id="score">0</span></div></header>
+<section class="hero"><h2>Plan solar power for your roof in Riyadh and Qassim</h2>
+<p>Pick a site, panel type, power, tilt and number of panels. See yearly energy, the sun's path hour by hour, the full price and your savings, in Arabic or English.</p>
+<div class="pills"><span>Free to use</span><span>No sign-up</span><span>Works on phone and computer</span></div></section>
+<main>
+<section class="card"><h2>1 · Pick your site (tap a city)</h2>
+<svg id="map" viewBox="0 0 400 330"></svg>
+<div class="tip">Schematic map from real coordinates. Real satellite maps (Google Maps needs an API key) can be added later.</div>
+<label>2 · Land / roof area available: <b id="areaV"></b> m²</label><input id="area" type="range" min="100" max="20000" step="50" value="2000">
+<label>3 · Panel type</label><select id="type"></select>
+<label>Panel power: <b id="wV"></b> W</label><input id="watt" type="range" min="550" max="650" step="10" value="600">
+<div class="grid"><div><small>Panel price (SAR per watt)</small><input id="ppw" type="number" step="0.05" min="0" value="1.1" style="width:100%"></div>
+<div><small>Total cost = panels × (installation multiplier)</small><input id="mult" type="number" step="0.1" min="1" value="2" style="width:100%"></div></div>
+<label>4 · Number of panels: <b id="nV"></b> <small id="cap"></small></label><input id="n" type="range" min="0" max="100" value="40">
+<label>5 · Panel tilt: <b id="tV"></b>° <small id="tbest"></small></label><input id="tilt" type="range" min="0" max="60" value="25">
+<label>6 · Direction: <b id="aV"></b></label><input id="az" type="range" min="-90" max="90" value="0">
+<div style="margin-top:12px;display:flex;gap:8px"><button id="dust">🌪 Dust storm</button><button class="alt" id="clean">🧽 Clean panels</button></div>
+<h2 style="margin-top:16px">🧾 Final total price for your choice</h2><table id="tot"></table><div class="tip">Updates when you change panel type, power, number or prices. Government fees and permits paid to the authorities are not included.</div>
+</section>
+<section class="card"><h2>Your results</h2>
+<div class="grid" id="stats"></div>
+<h2 style="margin-top:14px">💰 What does it cost? (Riyadh, rough study)</h2>
+<div class="grid" id="cs"></div><table id="cb" style="margin-top:8px"></table>
+<h2 style="margin-top:12px">Price of one panel, by type</h2><table id="pp"></table><div class="tip" id="ctip"></div>
+<h2 style="margin-top:14px">Home & money</h2>
+<label>Home electricity use: <b id="uV"></b> kWh / month</label><input id="use" type="range" min="500" max="20000" step="100" value="3000">
+<div class="grid" id="mo"></div><div class="tip" id="mtip"></div>
+<h2 style="margin-top:14px">Energy each month: solar (gold) vs home use (line)</h2><div class="bars" id="bars"></div>
+<h2 style="margin-top:14px">A sunny day (hour by hour)</h2><div class="bars d" id="day"></div>
+<h2 style="margin-top:14px">☀️ Sun explorer: move the sun, see your power</h2>
+<label>Date: <b id="dV"></b></label><input id="day_" type="range" min="1" max="365" value="172">
+<label>Time (solar time): <b id="hV"></b></label><input id="hr" type="range" min="0" max="24" step="0.05" value="9">
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="alt" id="play">▶ Play day</button><button id="p1">Summer 21 Jun</button><button id="p2">Equinox 21 Mar</button><button id="p3">Winter 21 Dec</button></div>
+<svg id="dome" viewBox="0 0 400 230"></svg>
+<div class="grid" id="sx" style="margin-top:8px"></div>
+<h2 style="margin-top:12px">Power through the selected day (kW)</h2><svg id="pc" viewBox="0 0 400 120"></svg>
+<div class="tip">Clear-sky estimate. Left: sky seen from above (centre = straight up, edge = horizon) with the sun's path. Drag the time to move the sun.</div>
+<h2 style="margin-top:14px">Sun path: noon sun height through the year</h2><svg id="sun" viewBox="0 0 400 150"></svg>
+<h2 style="margin-top:14px">Tilt analysis (this site)</h2><div id="an"></div>
+<h2 style="margin-top:14px">Missions</h2><ul class="ms" id="ms"></ul>
+<div class="tip" id="tip"></div>
+
+</section></main><div class="band b"></div><div id="bar"></div>
+<script>
+// Rough study values (not site surveys): peak sun hours/day, avg dust loss, lat/lon
+const SITES=[
+ {n:"Riyadh",lat:24.71,lon:46.68,psh:6.2,dust:.06},
+ {n:"Diriyah",lat:24.73,lon:46.57,psh:6.2,dust:.06},
+ {n:"Al Kharj",lat:24.15,lon:47.30,psh:6.3,dust:.07},
+ {n:"Al Majmaah",lat:25.90,lon:45.35,psh:6.1,dust:.05},
+ {n:"Buraydah",lat:26.33,lon:43.97,psh:6.0,dust:.05},
+ {n:"Unaizah",lat:26.09,lon:43.99,psh:6.0,dust:.05},
+ {n:"Ar Rass",lat:25.87,lon:43.50,psh:5.9,dust:.05}]; 
+const TYPES=[ // eff, cost SAR per panel (400W-class, ~1.7 m2), temp loss %/C, extra gain
+ {n:"Polycrystalline (cheap, 17%)",eff:.17,ppw:0.9,tc:.0040,g:0},
+ {n:"Monocrystalline PERC (21%)",eff:.21,ppw:1.1,tc:.0035,g:0},
+ {n:"N-type TOPCon (23%, heat tolerant)",eff:.23,ppw:1.3,tc:.0030,g:0},
+ {n:"Bifacial mono (22% +8% rear gain)",eff:.22,ppw:1.35,tc:.0034,g:.08},
+ {n:"Thin-film CdTe (13%, best in heat)",eff:.13,ppw:1.0,tc:.0025,g:0}];
+const DECL=[-20.9,-13,-2.4,9.4,18.8,23.1,21.2,13.5,2.2,-9.6,-18.9,-23];
+const cosd=x=>Math.cos(x*Math.PI/180);
+// monthly sunlight on a south-facing tilted plane vs best fixed tilt (beam ~ cos(tilt - (lat-decl)), 15% diffuse)
+const pf=(lat,t)=>DECL.map(d=>.85*Math.max(0,cosd(t-(lat-d)))+.15);
+const yr=(lat,t,w)=>pf(lat,t).reduce((a,v,i)=>a+v*w[i],0);
+let AP=1.7; // panel area m2, recomputed from panel watts and efficiency
+const  TARIFF=.18, CO2=.6, HOME=30000, MONTH=[.70,.78,.90,.98,1.08,1.12,1.10,1.08,1.02,.92,.76,.66], DAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+{const mn=MONTH.reduce((a,m,i)=>a+m*DAYS[i],0)/365;MONTH.forEach((m,i)=>MONTH[i]=m/mn)} // psh is the yearly average, so monthly shape must average 1
+const TEMP=[14,17,22,28,34,38,40,39,35,29,21,15]; // avg air C
+let site=0,dustOn=false,done={},best=0,$=id=>document.getElementById(id);
+const MISS=[
+ ["Power 10 homes",r=>r.homes>=10],["Save 100 tonnes CO2 a year",r=>r.co2>=100],
+ ["Payback in under 6 years",r=>r.pay>0&&r.pay<6],["Use 90%+ of your land",r=>r.use>=.9],
+ ["Survive a dust storm and keep 80% of output",r=>dustOn&&r.out/r.clean>=.8]];
+$("total").textContent=MISS.length;
+// map: project lat/lon to svg
+const LBL=[[11,16,"start"],[-11,-6,"end"],[11,4,"start"],[11,4,"start"],[11,-6,"start"],[11,15,"start"],[11,4,"start"]]; // label offsets so close cities do not overlap
+const MAPS=SITES.slice(0,7),la=MAPS.map(s=>s.lat),lo=MAPS.map(s=>s.lon),[a0,a1,o0,o1]=[Math.min(...la)-.3,Math.max(...la)+.3,Math.min(...lo)-.4,Math.max(...lo)+.4];
+const px=s=>[30+(s.lon-o0)/(o1-o0)*340,300-(s.lat-a0)/(a1-a0)*270];
+$("map").innerHTML='<text x="12" y="20" fill="#5a7aa8" font-size="12">Qassim ◀ north-west</text><text x="250" y="320" fill="#5a7aa8" font-size="12">Riyadh region ▶</text>'+
+ MAPS.map((s,i)=>{const[x,y]=px(s),L=LBL[i];return `<g class="city" data-i="${i}"><circle cx="${x}" cy="${y}" r="7"/><text x="${x+L[0]}" y="${y+L[1]}" text-anchor="${L[2]}">${s.n}</text></g>`}).join("");
+document.querySelectorAll(".city").forEach(g=>g.onclick=()=>{site=+g.dataset.i;calc()});
+$("use").oninput=()=>calc();
+$("type").innerHTML=TYPES.map((t,i)=>`<option value="${i}">${t.n}</option>`).join("");
+$("day_").oninput=$("hr").oninput=()=>calc();$("p1").onclick=()=>{$("day_").value=172;calc()};$("p2").onclick=()=>{$("day_").value=80;calc()};$("p3").onclick=()=>{$("day_").value=355;calc()};
+let tm=0;$("play").onclick=()=>{if(tm){clearInterval(tm);tm=0;$("play").textContent="▶ Play day";return}$("play").textContent="⏸ Pause";tm=setInterval(()=>{$("hr").value=(+$("hr").value+.1)%24;calc()},60)};
+$("type").onchange=()=>{$("ppw").value=TYPES[$("type").value].ppw;calc()};
+$("ppw").oninput=$("mult").oninput=$("watt").oninput=$("area").oninput=$("n").oninput=$("tilt").oninput=$("az").oninput=()=>calc();
+$("dust").onclick=()=>{dustOn=true;calc()};$("clean").onclick=()=>{dustOn=false;calc()};
+const f=x=>Math.round(x).toLocaleString();
+
+const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI,COMP=["N","NE","E","SE","S","SW","W","NW"];
+function sunAt(lat,N,h){const d=rad(23.45*Math.sin(rad(360/365*(284+N)))),H=rad(15*(h-12)),p=rad(lat);
+ const e=Math.asin(Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H));
+ const az=(deg(Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(p)-Math.tan(d)*Math.cos(p)))+180)%360;return{e:deg(e),az}}
+// clear-sky power (kW) of the array at sun position; returns {kw,g,inc}
+function pow(sp,k){if(sp.e<=0)return{kw:0,g:0,inc:90};const se=Math.sin(rad(sp.e)),b=rad(k.tilt),ga=rad(180+k.azd);
+ const sx=Math.cos(rad(sp.e))*Math.sin(rad(sp.az)),sy=Math.cos(rad(sp.e))*Math.cos(rad(sp.az));
+ const c=Math.max(0,sx*Math.sin(b)*Math.sin(ga)+sy*Math.sin(b)*Math.cos(ga)+se*Math.cos(b));
+ const dni=1000*Math.pow(.7,Math.pow(1/se,.678)),g=dni*c+.1*dni*se*(1+Math.cos(b))/2; // beam + simple sky diffuse
+ const cell=k.air+.025*g,der=1-Math.max(0,cell-25)*k.T.tc;
+ return{kw:k.n*AP*k.T.eff*g/1000*.9*der*(1-k.dust)*(1+k.T.g),g,inc:deg(Math.acos(c))}}
+function sunUI(S,T,n,tilt,azd,dust){const N=+$("day_").value,h=+$("hr").value,k={n,T,tilt,azd,dust,air:0};
+ const dt=new Date(2026,0,N),mo=dt.getMonth();k.air=TEMP[mo]+ (6*Math.sin(rad((h-9)*15))); // shortcut: simple day/night temperature swing
+ $("dV").textContent=dt.toLocaleDateString(lang=="ar"?"ar-u-ca-gregory-nu-latn":"en-GB",{day:"numeric",month:"long"});
+ $("hV").textContent=String(Math.floor(h)).padStart(2,"0")+":"+String(Math.round(h%1*60)).padStart(2,"0");
+ const cx=115,cy=115,R=100,P=(sp)=>{const r=(90-sp.e)/90*R,a=rad(sp.az);return[cx+r*Math.sin(a),cy-r*Math.cos(a)]};
+ let path="",gotUp=false;const pts=[];for(let t=0;t<=24;t+=.25){const sp=sunAt(S.lat,N,t);if(sp.e>0){pts.push(P(sp))}}
+ path=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("");
+ const sp=sunAt(S.lat,N,h),up=sp.e>0,pw=pow(sp,k),[sx,sy]=P(sp);
+ const pa=rad(180+azd),ax=cx+R*.55*Math.sin(pa),ay=cy-R*.55*Math.cos(pa);
+ $("dome").innerHTML=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${up?"#fbeccb":"#d9c9ad"}" stroke="#b5542f" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${R*2/3}" fill="none" stroke="#e2cfa9"/><circle cx="${cx}" cy="${cy}" r="${R/3}" fill="none" stroke="#e2cfa9"/>
+ <text x="${cx-4}" y="${cy-R-4}" font-size="12" fill="#4a2e1b">N</text><text x="${cx-4}" y="${cy+R+13}" font-size="12" fill="#4a2e1b">S</text><text x="${cx+R+4}" y="${cy+4}" font-size="12" fill="#4a2e1b">E</text><text x="${cx-R-14}" y="${cy+4}" font-size="12" fill="#4a2e1b">W</text>
+ <path d="${path}" fill="none" stroke="#c8791a" stroke-width="2" stroke-dasharray="4 3"/>
+ <line x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}" stroke="#2f7d52" stroke-width="4"/><text x="${ax+4}" y="${ay}" font-size="10" fill="#2f7d52">panels face</text>
+ ${up?`<circle cx="${sx}" cy="${sy}" r="9" fill="#f4b400" stroke="#b5542f" stroke-width="2"/>`:`<text x="${cx-30}" y="${cy}" font-size="12" fill="#4a2e1b">Night</text>`}
+ <text x="240" y="40" font-size="12" fill="#4a2e1b">Sun height ${Math.max(0,sp.e).toFixed(0)}°</text>
+ <rect x="240" y="55" width="150" height="14" fill="#e2cfa9"/><rect x="240" y="55" width="${Math.min(150,pw.kw/Math.max(.001,n*AP*T.eff*1.1)*150)}" height="14" fill="#c8791a"/><text x="240" y="90" font-size="12" fill="#4a2e1b">Power now ${pw.kw.toFixed(1)} kW</text>`;
+ // day curve + daily energy
+ let kwh=0,mx=Math.max(.001,n*AP*T.eff*1.1),cv=[];for(let t=0;t<=24;t+=.25){const q=pow(sunAt(S.lat,N,t),Object.assign({},k,{air:TEMP[mo]+6*Math.sin(rad((t-9)*15))}));kwh+=q.kw*.25;cv.push([20+t/24*360,105-q.kw/mx*90])}
+ $("pc").innerHTML=`<path d="${cv.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("")} L380 105 L20 105Z" fill="#e8b25a" opacity=".6" stroke="#c8791a"/><line x1="${20+h/24*360}" y1="10" x2="${20+h/24*360}" y2="105" stroke="#b5542f" stroke-width="2"/>`+[0,6,12,18,24].map(t=>`<text x="${20+t/24*360-6}" y="117" font-size="10" fill="#8a6a4f">${t}h</text>`).join("");
+ const rise=(()=>{let r="–",s2="–";for(let t=0;t<24;t+=.05){const a=sunAt(S.lat,N,t).e,b=sunAt(S.lat,N,t+.05).e;if(a<=0&&b>0)r=t;if(a>0&&b<=0)s2=t}const f=x=>x=="–"?x:String(Math.floor(x)).padStart(2,"0")+":"+String(Math.round(x%1*60)).padStart(2,"0");return f(r)+" / "+f(s2)})();
+ $("sx").innerHTML=[[up?COMP[Math.round(sp.az/45)%8]+" "+sp.az.toFixed(0)+"°":"below horizon","Sun direction"],[Math.max(0,sp.e).toFixed(0)+"°","Sun height"],[up?pw.inc.toFixed(0)+"°":"–","Angle to panel (0° = best)"],[pw.g.toFixed(0)+" W/m²","Sunlight on panels"],[pw.kw.toFixed(1)+" kW","Power now"],[kwh.toFixed(0)+" kWh","Energy this day"],[rise,"Sunrise / sunset"]].map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`).join("")}
+const AR=[
+["Plan solar power for your roof in Riyadh and Qassim","خطّط للطاقة الشمسية لسطحك في الرياض والقصيم"],["Pick a site, panel type, power, tilt and number of panels. See yearly energy, the sun's path hour by hour, the full price and your savings, in Arabic or English.","اختر الموقع ونوع اللوح وقدرته والميل وعدد الألواح، وشاهد الطاقة السنوية ومسار الشمس ساعة بساعة والسعر الكامل وتوفيرك، بالعربية أو الإنجليزية."],["Free to use","مجاني الاستخدام"],["No sign-up","بدون تسجيل"],["Works on phone and computer","يعمل على الجوال والكمبيوتر"],
+["About.","نبذة."],["Solar Study, Your Way is an educational planning tool. It estimates energy from clear-sky solar geometry and typical Saudi conditions.","دراسة طاقة شمسية بمزاجك أداة تخطيط تعليمية. تقدّر الطاقة من هندسة الشمس في السماء الصافية وظروف السعودية المعتادة."],["Disclaimer.","إخلاء مسؤولية."],["Prices, tariffs and yields are rough estimates, not an offer or a quote. Get written quotes from licensed installers and check current electricity tariffs and net-metering rules before you decide.","الأسعار والتعرفة والإنتاج تقديرات تقريبية وليست عرضاً أو عرض سعر. احصل على عروض مكتوبة من شركات مرخصة وتحقق من تعرفة الكهرباء وقواعد القياس الصافي الحالية قبل القرار."],["Prices exclude government fees. VAT 15% is shown in the final total.","الأسعار لا تشمل الرسوم الحكومية. ضريبة القيمة المضافة 15% مضافة في الإجمالي النهائي."],
+["Final total price for your choice","السعر الإجمالي النهائي لاختيارك"],["🧾 Final total price for your choice","🧾 السعر الإجمالي النهائي لاختيارك"],["Item","البند"],["Amount","المبلغ"],["Panels","الألواح"],["Price per panel","سعر اللوح الواحد"],["All panels","كل الألواح"],["Inverter, mounting, cables, labour, permits work, margin","المحوّل والهياكل والكابلات والأجور وإعداد التصاريح والهامش"],["Total before VAT","الإجمالي قبل الضريبة"],["VAT 15%","ضريبة القيمة المضافة 15%"],["Final total with VAT","الإجمالي النهائي شامل الضريبة"],["Updates when you change panel type, power, number or prices. Government fees and permits paid to the authorities are not included.","يتحدث عند تغيير نوع اللوح أو القدرة أو العدد أو الأسعار. الرسوم الحكومية المدفوعة للجهات غير مشمولة."],
+["Price of one panel, by type","سعر اللوح الواحد حسب النوع"],["Panel type","نوع اللوح"],["Panel only","اللوح فقط"],["Installed","بعد التركيب"],["Size","المساحة"],["Panel power:","قدرة اللوح:"],["Panel price (SAR per watt)","سعر اللوح (ريال للواط)"],["Total cost = panels × (installation multiplier)","التكلفة الكلية = الألواح × (معامل التركيب)"],
+["💰 What does it cost? (Riyadh, rough study)","💰 كم التكلفة؟ (الرياض، دراسة تقريبية)"],["This design (model)","هذا التصميم (النموذج)"],["Market range for","نطاق السوق لـ"],["Per kWp (model)","للكيلو واط ذروة (النموذج)"],["Upkeep per year (cleaning, checks)","الصيانة سنوياً (تنظيف وفحص)"],["Inverter replacement (~year 12)","استبدال المحوّل (~السنة 12)"],["25-year total cost","التكلفة الإجمالية لـ 25 سنة"],["Cost part","بند التكلفة"],["Share","النسبة"],["Solar panels","الألواح الشمسية"],["Inverter","المحوّل (الإنفرتر)"],["Mounting structure","هياكل التثبيت"],["Cables, protection, meter","الكابلات والحماية والعداد"],["Installation labour","أجور التركيب"],["Design, permits, grid connection","التصميم والتصاريح والربط بالشبكة"],["Installer margin & other","هامش المُركّب وأخرى"],
+["Rough study: installed price about 2,200–3,500 SAR per kWp for homes in Saudi Arabia (about 3–4 SAR per watt in recent guides; prices vary by installer and change over time). Get several written quotes from licensed Riyadh installers. Low tariffs (about 0.18–0.20 SAR/kWh) make payback long, and exported surplus is paid only a small credit (about 0.07 SAR/kWh in one guide). Example: a real Riyadh quote for 28.5 kWp (46 panels × 620 W) was 63,000 SAR before VAT, about 2,200 SAR per kWp.","دراسة تقريبية: سعر التركيب نحو 2,200–3,500 ريال لكل كيلو واط ذروة للمنازل في السعودية (نحو 3–4 ريال للواط في أدلة حديثة؛ يختلف حسب المُركّب ويتغير مع الوقت). احصل على عدة عروض أسعار مكتوبة من شركات مرخصة في الرياض. التعرفة المنخفضة (نحو 0.18–0.20 ريال/ك.و.س) تطيل فترة الاسترداد، والفائض المصدَّر يُعوَّض بقيمة صغيرة (نحو 0.07 ريال/ك.و.س في أحد الأدلة). مثال: عرض سعر حقيقي في الرياض لنظام 28.5 كيلو واط (46 لوحاً × 620 واط) بلغ 63,000 ريال قبل الضريبة، أي نحو 2,200 ريال لكل كيلو واط."],
+["☀️ Solar Study, Your Way","☀️ دراسة طاقة شمسية بمزاجك"],["Score","النتيجة"],
+["1 · Pick your site (tap a city)","١ · اختر الموقع (اضغط على مدينة)"],["Qassim ◀ north-west","القصيم ◀ شمال غرب"],["Riyadh region ▶","منطقة الرياض ▶"],
+["Riyadh","الرياض"],["Diriyah","الدرعية"],["Al Kharj","الخرج"],["Al Majmaah","المجمعة"],["Buraydah","بريدة"],["Unaizah","عنيزة"],["Ar Rass","الرس"],
+["Schematic map from real coordinates. Real satellite maps (Google Maps needs an API key) can be added later.","خريطة تخطيطية من إحداثيات حقيقية. يمكن إضافة خرائط الأقمار الصناعية الحقيقية لاحقاً (خرائط قوقل تحتاج مفتاح API)."],
+["Al Sharafia: Mr. Amir's home","الشرفية: منزل السيد أمير"],["Mr. Amir's home, Al Sharafia","منزل السيد أمير، الشرفية"],["Al Sharafia","الشرفية"],
+["Location is a guess: edit latitude / longitude to match the real house.","الموقع تخمين: عدّل خط العرض والطول ليطابق المنزل الحقيقي."],["Latitude °N","خط العرض °ش"],["Longitude °E","خط الطول °ق"],
+["2 · Land / roof area available:","٢ · مساحة الأرض / السطح المتاحة:"],["3 · Panel type","٣ · نوع اللوح"],
+["Polycrystalline (cheap, 17%)","بولي كريستال (رخيص، 17%)"],["Monocrystalline PERC (21%)","مونو كريستال PERC (21%)"],["N-type TOPCon (23%, heat tolerant)","TOPCon نوع N (23%، يتحمل الحرارة)"],["Bifacial mono (22% +8% rear gain)","ثنائي الوجه (22% + 8% من الخلف)"],["Thin-film CdTe (13%, best in heat)","غشاء رقيق CdTe (13%، الأفضل في الحرارة)"],
+["4 · Number of panels:","٤ · عدد الألواح:"],["(max ","(الحد الأقصى "],[" for this land)"," لهذه الأرض)"],["5 · Panel tilt:","٥ · ميل اللوح:"],["(best fixed ≈","(أفضل ميل ثابت ≈"],["6 · Direction:","٦ · الاتجاه:"],
+["True south","جنوب حقيقي"],["East ","شرق "],["West ","غرب "],["🌪 Dust storm","🌪 عاصفة غبار"],["🧽 Clean panels","🧽 تنظيف الألواح"],
+["Your results","نتائجك"],["Installed power","القدرة المركّبة"],["Energy per year","الطاقة سنوياً"],["Homes powered","منازل مُغذّاة"],["CO₂ saved / year","ثاني أكسيد الكربون الموفّر / سنة"],["Build cost","تكلفة التنفيذ"],["Payback","فترة الاسترداد"],["yrs","سنة"],["SAR","ر.س"],
+["Home & money","المنزل والتوفير"],["Home electricity use:","استهلاك الكهرباء المنزلي:"],["kWh / month","ك.و.س / شهر"],["Home use covered by solar","نسبة الاستهلاك التي تغطيها الشمس"],["Yearly bill now","الفاتورة السنوية حالياً"],["Bill with solar","الفاتورة مع الطاقة الشمسية"],["Saved per year","التوفير سنوياً"],["25-year net gain","صافي الربح خلال 25 سنة"],["Surplus per year (unused)","فائض سنوي (غير مستخدم)"],
+["Assumes tariff 0.18 SAR/kWh up to 6,000 kWh/month and 0.30 above, 0.5%/year panel ageing, no battery and no payment for surplus. Check the real tariff and net-metering rules with the utility.","يفترض التعرفة 0.18 ريال/ك.و.س حتى 6,000 ك.و.س شهرياً و0.30 فوق ذلك، وتقادم الألواح 0.5% سنوياً، بلا بطارية وبلا مقابل للفائض. تحقق من التعرفة وقواعد القياس الصافي مع شركة الكهرباء."],
+["Energy each month: solar (gold) vs home use (line)","الطاقة كل شهر: الشمسية (ذهبي) مقابل استهلاك المنزل (الخط)"],["A sunny day (hour by hour)","يوم مشمس (ساعة بساعة)"],
+["☀️ Sun explorer: move the sun, see your power","☀️ مستكشف الشمس: حرّك الشمس وشاهد قدرتك"],["Date:","التاريخ:"],["Time (solar time):","الوقت (التوقيت الشمسي):"],["▶ Play day","▶ تشغيل اليوم"],["⏸ Pause","⏸ إيقاف"],
+["Summer 21 Jun","الصيف ٢١ يونيو"],["Equinox 21 Mar","الاعتدال ٢١ مارس"],["Winter 21 Dec","الشتاء ٢١ ديسمبر"],["panels face","اتجاه الألواح"],["Night","ليل"],
+["Sun height","ارتفاع الشمس"],["Power now","القدرة الآن"],["Sun direction","اتجاه الشمس"],["below horizon","تحت الأفق"],["Angle to panel (0° = best)","الزاوية مع اللوح (0° = الأفضل)"],["Sunlight on panels","الإشعاع على الألواح"],["Energy this day","طاقة هذا اليوم"],["Sunrise / sunset","الشروق / الغروب"],
+["Power through the selected day (kW)","القدرة خلال اليوم المحدد (ك.و)"],["Clear-sky estimate. Left: sky seen from above (centre = straight up, edge = horizon) with the sun's path. Drag the time to move the sun.","تقدير لسماء صافية. الرسم: السماء من الأعلى (المركز = فوق الرأس، الحافة = الأفق) مع مسار الشمس. اسحب الوقت لتحريك الشمس."],
+["Sun path: noon sun height through the year","مسار الشمس: ارتفاعها وقت الظهيرة خلال السنة"],["summer high","أعلى ارتفاع صيفاً"],["winter low","أدنى ارتفاع شتاءً"],
+["Tilt analysis (this site)","تحليل الميل (هذا الموقع)"],["Option","الخيار"],["Yearly sun vs best","شمس سنوية مقابل الأفضل"],["Fixed","ثابت"],[" south"," جنوباً"],["(yours)","(اختيارك)"],["Flat","أفقي"],["Seasonal","موسمي"],["summer","صيفاً"],["winter","شتاءً"],
+["Face true south. ±15° costs only 1–2%.","اتجه للجنوب الحقيقي. الانحراف ±15° يكلف 1–2% فقط."],["Do not go flatter than about 10°: dust and rain will not slide off.","لا تجعل الميل أقل من نحو 10°: لن ينزلق الغبار والمطر."],["Heat: cells pass 60°C in summer, losing 0.3–0.4% per °C. Leave an air gap behind panels.","الحرارة: تتجاوز الخلايا 60°م صيفاً وتفقد 0.3–0.4% لكل درجة. اترك فراغاً هوائياً خلف الألواح."],["Row spacing: about 2–2.5 × the raised panel height, so winter shade misses the next row.","المسافة بين الصفوف: نحو 2–2.5 ضعف ارتفاع اللوح حتى لا يظلل الصف التالي شتاءً."],["Clean every 2–4 weeks and after dust storms. A single-axis tracker adds about 20–30%.","نظّف كل 2–4 أسابيع وبعد عواصف الغبار. المتتبع أحادي المحور يضيف نحو 20–30%."],
+["Missions","المهام"],["Power 10 homes","غذِّ 10 منازل"],["Save 100 tonnes CO2 a year","وفّر 100 طن CO2 سنوياً"],["Payback in under 6 years","استرداد خلال أقل من 6 سنوات"],["Use 90%+ of your land","استخدم 90%+ من أرضك"],["Survive a dust storm and keep 80% of output","اجتز عاصفة غبار وأبقِ 80% من الإنتاج"],
+["Dust storm! Output dropped ~","عاصفة غبار! انخفض الإنتاج ~"],["%. Press Clean panels. Real plants wash or brush panels often.","%. اضغط «تنظيف الألواح». المحطات الحقيقية تغسل الألواح أو تنظفها بالفرشاة كثيراً."],
+["Hot Saudi summers cut efficiency ~0.3–0.4% per °C. This type loses less in heat.","صيف السعودية الحار يخفض الكفاءة ~0.3–0.4% لكل درجة. هذا النوع يخسر أقل في الحرارة."],["Tip: try a type with a lower heat loss. Summer cells reach 60°C+ here.","نصيحة: جرّب نوعاً أقل تأثراً بالحرارة. تصل الخلايا صيفاً إلى 60°م+ هنا."]
+].sort((a,b)=>b[0].length-a[0].length);
+const EXA={N:"شمال",S:"جنوب",E:"شرق",W:"غرب"},DIR={N:"شمال",NE:"شمال شرق",E:"شرق",SE:"جنوب شرق",S:"جنوب",SW:"جنوب غرب",W:"غرب",NW:"شمال غرب"};
+let lang="ar";const ORIG=new WeakMap();
+function tr(){const w=document.createTreeWalker(document.body,4);let n;const L=[];while(n=w.nextNode())if(!n.parentElement.closest("script,style"))L.push(n);
+ for(const n of L){if(!ORIG.has(n))ORIG.set(n,n.textContent);const o=ORIG.get(n);let t=o;
+  if(lang=="ar"){const m=t.trim(),d=m.match(/^(NE|NW|SE|SW|N|E|S|W) (\d+°)$/);
+   if(EXA[m]&&n.parentElement.closest("svg"))t=EXA[m];else if(d)t=DIR[d[1]]+" "+d[2];else for(const[e,a]of AR)if(t.includes(e))t=t.split(e).join(a)}
+  if(n.textContent!==t)n.textContent=t}
+ document.documentElement.dir=lang=="ar"?"rtl":"ltr";document.documentElement.lang=lang;$("lang").textContent=lang=="ar"?"English":"العربية"}
+$("lang").onclick=()=>{lang=lang=="ar"?"en":"ar";calc()};
+
+function calc(){
+ const S=SITES[site],T=TYPES[$("type").value],W=+$("watt").value,PPW=+$("ppw").value||0,MULT=Math.max(1,+$("mult").value||1),area=+$("area").value;
+ AP=W/(T.eff*1000);$("wV").textContent=W;const cap=Math.floor(area/(AP*1.6)); // 1.6 = row spacing/access
+ $("n").max=cap;if(+$("n").value>cap)$("n").value=cap;const n=+$("n").value;
+ $("areaV").textContent=f(area);$("nV").textContent=n;$("cap").textContent="(max "+cap+" for this land)";
+ document.querySelectorAll(".city").forEach((g,i)=>g.classList.toggle("on",i==site));
+ const tilt=+$("tilt").value,azd=+$("az").value,w=MONTH.map((m,i)=>m*DAYS[i]);
+ let bt=0,bv=0;for(let t=0;t<=60;t++){const v=yr(S.lat,t,w);if(v>bv){bv=v;bt=t}}
+ const tf=pf(S.lat,tilt).map(v=>v/(bv/w.reduce((a,b)=>a+b,0))*1), azf=1-.00007*azd*azd; // shortcut: azimuth loss approximated
+ const dust=dustOn?.30:S.dust+(tilt<10?.03:0); // dust storm = 30% soiling loss until you clean
+ const kw=n*AP*T.eff; // kWp at 1000 W/m2
+ const mon=MONTH.map((m,i)=>{m=m*tf[i]*azf;const derate=1-Math.max(0,(TEMP[i]+22-25))*T.tc; // cell ~ air+22C
+  return kw*S.psh*m*DAYS[i]*(1+T.g)*.97*derate*(1-dust)});
+ const out=mon.reduce((a,b)=>a+b,0), clean=Math.max(1,out/(1-dust)*(1-S.dust));
+ const U0=+$("use").value,bl=k=>Math.min(k,6000)*.18+Math.max(0,k-6000)*.30,sv=mon.reduce((a,p)=>a+bl(U0)-bl(Math.max(0,U0-p)),0); // savings use the real two-tier tariff
+ const cost=n*W*PPW*MULT, pay=sv?cost/sv:0, co2=out*CO2/1000, homes=out/HOME, use=n*AP*1.6/area;
+ const r={out,clean,cost,pay,co2,homes,use};
+ $("stats").innerHTML=[[f(kw)+" kWp","Installed power"],[f(out)+" kWh","Energy per year"],[homes.toFixed(1),"Homes powered"],[f(co2)+" t","CO₂ saved / year"],[f(cost)+" SAR","Build cost"],[(pay?pay.toFixed(1):"–")+" yrs","Payback"]].map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`).join("");
+ const mx=Math.max(...mon,1),U=+$("use").value,ux=Math.max(mx,U);$("uV").textContent=f(U);
+ $("bars").style.position="relative";$("bars").innerHTML=mon.map((v,i)=>`<i style="height:${v/ux*100}%" title="${"JFMAMJJASOND"[i]}: ${f(v)} kWh"></i>`).join("")+`<div style="position:absolute;left:0;right:0;bottom:${U/ux*100}%;border-top:2px dashed #b5542f"></div>`;
+ // cost study: market band 2,600-4,000 SAR/kWp installed (rough web figures, not quotes); split is a typical-share assumption
+ const lo=kw*2200,hi=kw*3500,sh=1/MULT,k2=(1-sh)/.60,parts=[["Solar panels",sh],["Inverter",.12*k2],["Mounting structure",.10*k2],["Cables, protection, meter",.08*k2],["Installation labour",.15*k2],["Design, permits, grid connection",.05*k2],["Installer margin & other",.10*k2]];
+ $("cs").innerHTML=[[f(cost)+" SAR","This design (model)"],[f(lo)+" – "+f(hi)+" SAR","Market range for "+kw.toFixed(1)+" kWp"],[f(kw?cost/kw:0)+" SAR","Per kWp (model)"],[f(cost*.01)+" SAR","Upkeep per year (cleaning, checks)"],[f(cost*.08)+" SAR","Inverter replacement (~year 12)"],[f(cost+cost*.01*25+cost*.08)+" SAR","25-year total cost"]].map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`).join("");
+ $("cb").innerHTML="<tr><th>Cost part</th><th>Share</th><th>SAR</th></tr>"+parts.map(([p,v])=>`<tr><td>${p}</td><td>${(v*100).toFixed(0)}%</td><td>${f(cost*v)}</td></tr>`).join("");
+ $("pp").innerHTML="<tr><th>Panel type</th><th>Panel only</th><th>Installed</th><th>Size</th></tr>"+TYPES.map(t=>`<tr${t===T?' class="best"':''}><td>${t.n}</td><td>${f(W*(t===T?PPW:t.ppw))} SAR</td><td>${f(W*(t===T?PPW:t.ppw)*MULT)} SAR</td><td>${(W/(t.eff*1000)).toFixed(1)} m²</td></tr>`).join("");
+ const pc=n*W*PPW,oth=cost-pc,vat=cost*.15;
+ $("bar").innerHTML=`<span>Final total with VAT</span><b>${f(cost+vat)} SAR</b>`;
+ $("tot").innerHTML=`<tr><th>Item</th><th>Amount</th></tr><tr><td>Panel type</td><td>${T.n}</td></tr><tr><td>Panels</td><td>${n} × ${W} W = ${kw.toFixed(1)} kWp</td></tr><tr><td>Price per panel</td><td>${f(W*PPW)} SAR</td></tr><tr><td>All panels</td><td>${f(pc)} SAR</td></tr><tr><td>Inverter, mounting, cables, labour, permits work, margin</td><td>${f(oth)} SAR</td></tr><tr><td><b>Total before VAT</b></td><td><b>${f(cost)} SAR</b></td></tr><tr><td>VAT 15%</td><td>${f(vat)} SAR</td></tr><tr class="best"><td><b>Final total with VAT</b></td><td><b>${f(cost+vat)} SAR</b></td></tr>`;
+ $("ctip").textContent="Rough study: installed price about 2,200–3,500 SAR per kWp for homes in Saudi Arabia (about 3–4 SAR per watt in recent guides; prices vary by installer and change over time). Get several written quotes from licensed Riyadh installers. Low tariffs (about 0.18–0.20 SAR/kWh) make payback long, and exported surplus is paid only a small credit (about 0.07 SAR/kWh in one guide). Example: a real Riyadh quote for 28.5 kWp (46 panels × 620 W) was 63,000 SAR before VAT, about 2,200 SAR per kWp.";
+ // assumed residential tariff: 0.18 SAR/kWh up to 6000 kWh/month, 0.30 above
+ const bill=k=>Math.min(k,6000)*.18+Math.max(0,k-6000)*.30;
+ let before=0,after=0,cov=0,surplus=0;mon.forEach(p=>{before+=bill(U);after+=bill(Math.max(0,U-p));cov+=Math.min(p,U);surplus+=Math.max(0,p-U)});
+ const sav=before-after;let life=-cost;for(let y=0;y<25;y++)life+=sav*Math.pow(.995,y);
+ $("mo").innerHTML=[[Math.round(cov/(U*12)*100)+"%","Home use covered by solar"],[f(before)+" SAR","Yearly bill now"],[f(after)+" SAR","Bill with solar"],[f(sav)+" SAR","Saved per year"],[f(life)+" SAR","25-year net gain"],[f(surplus)+" kWh","Surplus per year (unused)"]].map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`).join("");
+ $("mtip").textContent="Assumes tariff 0.18 SAR/kWh up to 6,000 kWh/month and 0.30 above, 0.5%/year panel ageing, no battery and no payment for surplus. Check the real tariff and net-metering rules with the utility.";
+ $("day").innerHTML=Array.from({length:24},(_,h)=>{const s=Math.max(0,Math.sin((h-6)/12*Math.PI));return `<i style="height:${s*100}%" title="${h}:00"></i>`}).join("");
+ MISS.forEach((m,i)=>{if(m[1](r))done[i]=1});
+ $("ms").innerHTML=MISS.map((m,i)=>`<li class="${done[i]?"done":""}">${done[i]?"✅":"⬜"} ${m[0]}</li>`).join("");
+ $("stars").textContent=Object.keys(done).length;
+ best=Math.max(best,Math.round(homes*100+co2+use*200-pay*20));$("score").textContent=best;
+ $("tV").textContent=tilt;$("aV").textContent=azd==0?"True south":(azd<0?"East ":"West ")+Math.abs(azd)+"°";$("tbest").textContent="(best fixed ≈ "+bt+"°)";
+ const sw=pf(S.lat,15),wi=pf(S.lat,40);
+ const seas=(a,b)=>[a,b].map(t=>Math.round(yr(S.lat,t,w)/bv*100));
+ $("an").innerHTML=`<table><tr><th>Option</th><th>Yearly sun vs best</th></tr>
+ <tr><td class="best">Fixed ${bt}° south</td><td class="best">100%</td></tr>
+ <tr><td>Fixed ${tilt}° (yours)</td><td>${Math.round(yr(S.lat,tilt,w)/bv*100*azf)}%</td></tr>
+ <tr><td>Flat 0°</td><td>${Math.round(yr(S.lat,0,w)/bv*100)}%</td></tr>
+ <tr><td>Seasonal 10° summer / 40° winter</td><td>${Math.round(DECL.reduce((a,d,i)=>a+Math.max(pf(S.lat,10)[i],pf(S.lat,40)[i])*w[i],0)/bv*100)}%</td></tr></table>
+ <ul class="an"><li>Face true south. ±15° costs only 1–2%.</li><li>Do not go flatter than about 10°: dust and rain will not slide off.</li>
+ <li>Heat: cells pass 60°C in summer, losing 0.3–0.4% per °C. Leave an air gap behind panels.</li>
+ <li>Row spacing: about 2–2.5 × the raised panel height, so winter shade misses the next row.</li>
+ <li>Clean every 2–4 weeks and after dust storms. A single-axis tracker adds about 20–30%.</li></ul>`;
+ const el=DECL.map(d=>90-S.lat+d),X=i=>20+i*34,Y=e=>140-e*1.4;
+ $("sun").innerHTML=`<path d="${el.map((e,i)=>(i?"L":"M")+X(i)+" "+Y(e)).join("")}" fill="none" stroke="#c8791a" stroke-width="3"/>`+
+  el.map((e,i)=>`<circle cx="${X(i)}" cy="${Y(e)}" r="3" fill="#b5542f"/><text x="${X(i)-4}" y="148" font-size="9" fill="#8a6a4f">${"JFMAMJJASOND"[i]}</text>`).join("")+
+  `<text x="22" y="14" font-size="10" fill="#4a2e1b">${Math.round(Math.max(...el))}° summer high · ${Math.round(Math.min(...el))}° winter low (${S.n})</text>`;
+ $("tip").textContent=dustOn?"Dust storm! Output dropped ~"+Math.round((1-out/clean)*100)+"%. Press Clean panels. Real plants wash or brush panels often.":
+  T.tc<.003?"Hot Saudi summers cut efficiency ~0.3–0.4% per °C. This type loses less in heat.":"Tip: try a type with a lower heat loss. Summer cells reach 60°C+ here.";
+ sunUI(S,T,n,tilt,azd,dust);tr();
+}
+calc();
+</script><footer><b>About.</b> Solar Study, Your Way is an educational planning tool. It estimates energy from clear-sky solar geometry and typical Saudi conditions.<br>
+<b>Disclaimer.</b> Prices, tariffs and yields are rough estimates, not an offer or a quote. Get written quotes from licensed installers and check current electricity tariffs and net-metering rules before you decide.<br>
+Prices exclude government fees. VAT 15% is shown in the final total.</footer></body></html>
