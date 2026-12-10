@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>العدوى الاجتماعية</title>
+<style>
+@font-face{font-family:Cairo;font-weight:700;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-700-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:900;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-900-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:500;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-500-normal.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#040916}
+body{background:radial-gradient(ellipse 90% 60% at 50% 42%,#0d2347 0%,#071330 45%,#030812 100%);font-family:Cairo,sans-serif;color:#fff}
+canvas{position:absolute;inset:0}
+.o{position:absolute;left:0;right:0;text-align:center;opacity:0;will-change:transform}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 50% 45%,transparent 55%,rgba(0,0,0,.65) 100%)}
+#prog{position:absolute;top:120px;left:140px;right:140px;display:flex;gap:10px;direction:rtl}
+#prog i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+#prog i b{display:block;height:100%;width:0;background:#ff8a2a}
+#tag{top:170px}
+#tag .n{font-weight:900;font-size:82px;letter-spacing:0;text-shadow:0 0 40px rgba(120,190,255,.5)}
+#tag .c{display:inline-block;margin-top:6px;font-weight:700;font-size:38px;padding:4px 30px 10px;border:2px solid #ff8a2a;border-radius:40px;color:#ffb070;background:rgba(255,138,42,.08)}
+#title{top:760px;font-weight:900;font-size:128px;line-height:1.2;text-shadow:0 0 60px rgba(255,138,42,.55),0 6px 30px rgba(0,0,0,.8)}
+#title em{font-style:normal;color:#ff9a3d}
+#cap{top:1390px;padding:0 90px}
+#cap span{display:inline;font-weight:700;font-size:54px;line-height:1.55;background:rgba(3,10,26,.62);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 22px;border-radius:14px}
+#note{top:1660px;font-weight:500;font-size:30px;color:rgba(200,225,255,.75)}
+#note span{border-top:1px solid rgba(200,225,255,.35);padding-top:8px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#freeze{position:absolute;inset:60px;border:4px solid rgba(255,255,255,.85);opacity:0}
+#freeze:before{content:"⏸";position:absolute;top:24px;right:34px;font-size:60px}
+#end{top:600px}
+#end .q{font-weight:900;font-size:120px;color:#ff9a3d;text-shadow:0 0 60px rgba(255,138,42,.6)}
+#end .a{font-weight:900;font-size:78px;line-height:1.35;margin-top:30px;padding:0 80px}
+#end .f{font-weight:700;font-size:44px;line-height:1.6;margin-top:120px;padding:0 120px;color:rgba(210,232,255,.92)}
+#black{position:absolute;inset:0;background:#000;opacity:1}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="vig"></div>
+<div id="black"></div>
+<div id="prog"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+<div id="tag" class="o"><div class="n"></div><div class="c"></div></div>
+<div id="title" class="o"></div>
+<div id="cap" class="o"><span></span></div>
+<div id="note" class="o"><span></span></div>
+<div id="end" class="o"><div class="q">هل لاحظت؟</div><div class="a">أنت تتأثر بمن حولك<br>دون أن تشعر!</div><div class="f">تابعنا لاكتشاف أشياء نعيشها كل يوم ولا نعرف أسرارها</div></div>
+<div id="freeze"></div>
+<div id="flash"></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="film.js"></script>
+</body>
+</html>
