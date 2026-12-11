@@ -1,7 +1,10 @@
 # Soundtrack synthesized from arithmetic (no samples): drone, whooshes, pulses, heartbeat, applause.
 # python3 -I audio.py out/audio.wav
-import sys, wave, numpy as np
-SR, DUR = 48000, 72.0
+import sys, json, subprocess, wave, numpy as np
+TM = json.load(open('timing.json'))
+SR, DUR = 48000, TM['duration']
+def M(f):  # film time -> output time (timing.json)
+    s = next((x for x in TM['seg'] if f < x[1]), TM['seg'][-1]); return s[2] + (f - s[0]) * (s[3] - s[2]) / (s[1] - s[0])
 N = int(SR * DUR); L = np.zeros(N); R = np.zeros(N)
 rng = np.random.default_rng(3)
 t = np.arange(N) / SR
@@ -10,7 +13,7 @@ def band(x, lo, hi):  # FFT band-pass
     f = np.fft.rfft(x); fr = np.fft.rfftfreq(len(x), 1 / SR); f[(fr < lo) | (fr > hi)] = 0
     return np.fft.irfft(f, len(x))
 def put(sig, at, gain=1.0, pan=0.0):
-    i = int(at * SR); sig = sig[: max(0, N - i)]
+    i = int(M(at) * SR); sig = sig[: max(0, N - i)]
     L[i:i + len(sig)] += sig * gain * (1 - max(pan, 0)); R[i:i + len(sig)] += sig * gain * (1 + min(pan, 0))
 def env(n, a, d):  # attack/decay seconds
     e = np.ones(n); na, nd = int(a * SR), int(d * SR)
@@ -23,7 +26,7 @@ chords = [(0, [110, 164.8, 220, 261.6]), (7, [98, 146.8, 196, 233.1]), (17, [110
           (35, [82.4, 123.5, 164.8, 196]), (44, [110, 164.8, 220, 277.2]), (55, [98, 146.8, 196, 246.9]), (65.5, [110, 164.8, 220, 329.6])]
 pad = np.zeros(N)
 for k, (a, fs) in enumerate(chords):
-    b = chords[k + 1][0] if k + 1 < len(chords) else DUR
+    b = M(chords[k + 1][0]) if k + 1 < len(chords) else DUR; a = M(a)
     w = np.clip((t - a + 1) / 1, 0, 1) * np.clip((b + 1 - t) / 1, 0, 1)
     s = sum(np.sin(2 * np.pi * f * d * t + d) for f in fs for d in (0.997, 1.0, 1.004)) / 12
     s += 0.25 * sum(np.sin(2 * np.pi * f * 2 * t) for f in fs) / 4
@@ -82,6 +85,14 @@ n = int(1.3 * SR); x = np.arange(n) / SR; put(band(rng.standard_normal(n), 400, 
 for i, a in enumerate(np.arange(62.2, 63.6, 0.1)): chime(a, 523 * 2 ** ((i % 5) * 2 / 12), 0.04, pan=np.sin(i * 1.7))
 
 m = np.stack([L, R], 1); m = np.tanh(m * 1.2); m *= 0.89 / np.abs(m).max()
+# narration: the user's ElevenLabs voice, with the music and effects ducked underneath it
+v = np.zeros(N)
+for f, at in TM['voice']:
+    x = np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', f, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-']), '<i2') / 32768
+    i = int(at * SR); x = x[: N - i]; v[i:i + len(x)] += x
+k = int(0.25 * SR); env = np.convolve(np.abs(v), np.ones(k) / k, 'same'); env = np.clip(env / (env.max() * 0.35), 0, 1)
+m *= (1 - 0.6 * env)[:, None] * 0.55
+v *= 0.92 / np.abs(v).max(); m += v[:, None]; m *= 0.95 / np.abs(m).max()
 with wave.open(sys.argv[1], 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((m * 32767).astype('<i2').tobytes())
 print('ok', sys.argv[1])

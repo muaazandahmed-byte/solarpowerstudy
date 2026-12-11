@@ -6,7 +6,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const W = 1080, H = 1920, DURATION = 72;
+const W = 1080, H = 1920, DURATION = 72; // film time; output time comes from timing.json
+const TIMING = await (await fetch('timing.json')).json();
+const toFilm = (T) => { const s = TIMING.seg.find(x => T < x[3]) || TIMING.seg.at(-1); return s[0] + (T - s[2]) * (s[1] - s[0]) / (s[3] - s[2]); };
 const ORANGE = 0xff8a2a, CYAN = 0x8fd0ff;
 
 // ---------- math ----------
@@ -481,8 +483,9 @@ function show(el, list, t, fill, rise = 24) {
   if (el.__cur !== cur) { el.__cur = cur; fill(cur); }
   el.style.opacity = k; el.style.transform = `translateY(${(1 - ss(a, a + 0.3, t)) * rise}px)`;
 }
-function overlay(t) {
-  show($('#cap'), CAPS, t, (c) => $('#cap span').textContent = c[2]);
+const CAPS_T = CAPS.map((c, i) => [...TIMING.caps[i], c[2]]); // captions follow the voice, in output time
+function overlay(t, T) {
+  show($('#cap'), CAPS_T, T, (c) => $('#cap span').textContent = c[2]);
   show($('#tag'), TAGS, t, (c) => { $('#tag .n').textContent = c[2]; $('#tag .c').textContent = c[3]; });
   show($('#note'), NOTES, t, (c) => $('#note span').textContent = c[2], 10);
   show($('#title'), TITLES, t, (c) => $('#title').innerHTML = c[2], 0);
@@ -497,14 +500,15 @@ function overlay(t) {
   $('#flash').style.opacity = 0.85 * (1 - ss(59.6, 60.0, t)) * (t >= 59.6 ? 1 : 0);
   $('#freeze').style.opacity = t >= 59.6 && t < 61.4 ? 1 - ss(61.1, 61.4, t) : 0;
   const end = $('#end'); end.style.opacity = t > 65.6 ? 1 - ss(71.3, 72, t) : 0;
-  [...end.children].forEach((c, i) => { const a = [65.8, 66.9, 68.4][i], k = ss(a, a + 0.45, t); c.style.opacity = k; c.style.transform = `translateY(${(1 - k) * 30}px) scale(${1 + (1 - k) * 0.08})`; });
+  [...end.children].forEach((c, i) => { const a = TIMING.end[i], k = ss(a, a + 0.45, t); c.style.opacity = k; c.style.transform = `translateY(${(1 - k) * 30}px) scale(${1 + (1 - k) * 0.08})`; });
 }
 
-window.DURATION = DURATION;
-window.renderAt = (t) => {
+window.DURATION = TIMING.duration;
+window.renderAt = (T) => {
+  const t = toFilm(T);
   for (const s of scenes) { s.g.visible = t >= s.t0 && t < s.t1; if (s.g.visible) s.update(t); }
   window.__dust.material.uniforms.uTime.value = t;
-  overlay(t);
+  overlay(t, T);
   composer.render();
 };
 window.ready = document.fonts.ready.then(() => document.fonts.load('900 50px Cairo')).then(() => { window.renderAt(0); return true; });
